@@ -6,7 +6,8 @@
 //#include "HadronElasticPhysicsHP.hh"
 //#include "G4HadronPhysicsFTFP_BERT_HP.hh"
 //#include "G4HadronPhysicsQGSP_BIC_HP.hh"
-//#include "G4HadronInelasticQBBC.hh"
+//##include "G4HadronInelasticQBBC.hh"
+#include "QBBC.hh"
 
 //#include "G4HadronPhysicsINCLXX.hh"
 #include "G4IonElasticPhysics.hh"
@@ -22,18 +23,23 @@
 #include "G4StepLimiterPhysics.hh"
 
 PhysicsList::PhysicsList()
-:G4VModularPhysicsList()
+:QBBC()
+//:G4VModularPhysicsList()
 
 {
 
   G4int verb = 1;
   SetVerboseLevel(verb);
 
-  RegisterPhysics(new G4EmStandardPhysics_option3(verb));
-  RegisterPhysics(new G4IonElasticPhysics());
-  RegisterPhysics(new G4StoppingPhysics());
-  RegisterPhysics(new G4StepLimiterPhysics());
+//  RegisterPhysics(new G4EmStandardPhysics_option3(verb));
+//  RegisterPhysics(new G4IonElasticPhysics());
+//  RegisterPhysics(new G4StoppingPhysics());
+//  RegisterPhysics(new G4StepLimiterPhysics());
+  RegisterPhysics(new G4StepLimiterPhysics()); //!!!
 
+  const G4double meanLife = 1*nanosecond, halfLife = meanLife*std::log(2);
+
+  G4NuclideTable::GetInstance()->SetThresholdOfHalfLife(halfLife);
 //  const G4double meanLife = 1*nanosecond, halfLife = meanLife*std::log(2);
 
 //  G4NuclideTable::GetInstance()->SetThresholdOfHalfLife(halfLife);

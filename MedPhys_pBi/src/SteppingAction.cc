@@ -83,15 +83,30 @@ void MySteppingAction::UserSteppingAction(const G4Step* step)
   i_p_dEdx = int(zdist_fluence_post/fRunAction->stepfordEdz);
   En = step->GetPreStepPoint()->GetKineticEnergy()/CLHEP::MeV;
 
-  if (mytrack->GetTrackID() == 1){
-      G4double stepl = step->GetStepLength();
-      if ((stepl>0) && (i_z_dEdx < int(fRunAction->MaxZ/fRunAction->stepfordEdz))) {
-              fEventAction->vdEdz.at(i_z_dEdx) += edepStep;
-              if (i_p_dEdx != i_z_dEdx) {
-                  fEventAction->vEn.at(i_z_dEdx) = En;
-              }
+//  if (mytrack->GetTrackID() == 1){
+    if (mytrack->GetParticleDefinition()){
+      if (mytrack->GetParticleDefinition()->GetAtomicNumber()==6){
+          G4double stepl = step->GetStepLength();
+          if (mytrack->GetTrackID()!=1){
+            std::cout << "Inelastic scattering detected!!" << std::endl;
+            if ((stepl>0) && (i_z_dEdx < int(fRunAction->MaxZ/fRunAction->stepfordEdz))) {
+                    if (i_z_dEdx>1){
+                      fEventAction->vdEdz.at(i_z_dEdx) = fEventAction->vEn.at(i_z_dEdx-1)-En;
+                    } else {
+                      fEventAction->vdEdz.at(i_z_dEdx) += edepStep;
+                    }
+                    if (i_p_dEdx != i_z_dEdx) {
+                        fEventAction->vEn.at(i_z_dEdx) = En;
+                    }
+            };
+          };
+          if ((stepl>0) && (i_z_dEdx < int(fRunAction->MaxZ/fRunAction->stepfordEdz))) {
+                  fEventAction->vdEdz.at(i_z_dEdx) += edepStep;
+                  if (i_p_dEdx != i_z_dEdx) {
+                      fEventAction->vEn.at(i_z_dEdx) = En;
+                  }
           }
-  };
+    }};
 
   /*if (i_z_fluence != i_p_fluence){
     int ismaller,ibigger;
